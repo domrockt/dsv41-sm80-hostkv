@@ -1,0 +1,40 @@
+dsv41-sm80-hostkv
+Copyright 2026 the dsv41-sm80-hostkv contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+It contains and modifies work of the projects below.
+
+1. vLLM (https://github.com/vllm-project/vllm), Apache License 2.0
+   Copyright contributors to the vLLM project.
+   The scripts under patches/ contain excerpts of vLLM source files (as search anchors and as modified text), and the built
+   image contains the modified files. patches/expected.sha256 lists every modified or added file. nvmekv implements vLLM's
+   offloading interfaces.
+
+2. canoziia/vllm-sm80 (https://github.com/canoziia/vllm-sm80), Apache License 2.0
+   The SM80 integration this project is built on: the base container image, and the DeepSeek-V4.1 files that the patches
+   modify. patches/host-kv-pool/src/quantize_uni_add.py (class CompressedRecordUni) is derived from that project's
+   `CompressedRecord` kernel. third_party/canoziia-vllm-sm80/prepare-engram-shm.py is an unmodified copy of
+   models/deepseek-v4.1-flash/scripts/prepare-engram-shm.py at commit bbde1802b12e3ad2ad2c458f0d31153f9a65c2aa.
+
+3. zebgop-ops/dsv41reap-pp (https://github.com/zebgop-ops/dsv41reap-pp), Apache License 2.0
+   overlay/engram_ssd/row_store.cpp and engram_ssd.py. Adapted in patches/engram/src/engram_rowstore.cpp and
+   engram_hostfunc.py: the persistent thread pool for row reads, the cudaHostFn_t host-callback design (row reads launched
+   with cudaLaunchHostFunc so that they are legal inside CUDA graph capture and replay) and the per-T work-object pattern.
+   That code itself credits item 4.
+
+4. 0xSero/deepseek-v4.1-flash-4x-rtx-pro-6000, MIT License, Copyright (c) 2026 0xSero
+   adapter/row_store.cpp, by way of item 3.
+
+5. GNmac-lab DeepSeek-V4.1 recipe 1.2.0, MIT License, Copyright (c) 2026 GNmac-lab
+   patches/patch_row_store_overlap.py. Adapted in patches/engram/src/engram_rowstore.cpp: "copy page-cache hits with
+   preadv2(RWF_NOWAIT) first, then issue POSIX_FADV_WILLNEED for all misses together, then read them", POSIX_FADV_RANDOM on
+   the weight files, and read-ahead of the scale rows.
+
+Changes relative to 3-5: rewritten for the shard-file layout of prepare-engram-shm.py (one or more segments per rank, int32
+ids, [T, part] output layout with zeroed padding heads), page-deduplicated WILLNEED, mmap/RAM/pread scale modes, a
+caller-participating pool, sticky I/O errors instead of abort, statistics, a trace ring and the lookahead prefetch.
+
+The MIT License text that applies to items 4 and 5 is reproduced in third_party/LICENSE.MIT.
+
+The base image contains further third-party software (CUDA, PyTorch and others) under its own licenses. Model weights are not
+part of this repository; they are distributed by their publisher under their own license.
