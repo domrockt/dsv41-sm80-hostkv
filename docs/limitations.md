@@ -2,12 +2,11 @@
 
 ## Not tested
 
-- **The launcher has not started a GPU engine.** The published numbers come from the same code and the same engine arguments,
-  started with a different script. The output of `scripts/launch.sh dry-run` was compared with that command: all environment
-  variables and engine arguments are the same, except for the two identifiers of the NVMe tier described below.
-- **The image built from this repository has not run on a GPU.** Its installed `vllm` and `nvmekv` Python files were compared with
-  the image that was measured: they are identical except for line endings in two files. The compiled row-store library has the
-  same machine code and different debug information.
+- **The launcher and the image from this repository were tested on GPUs for a short time only.** On 2026-12-15 a fresh clone was
+  built, started with an empty cache, restarted and stopped, about 8 minutes in total. Start, tool calls, prefill, decode and the reload
+  from NVMe after the restart worked. The load test and most published numbers come from the same code and the same engine arguments,
+  started with a different script.
+- `scripts/prepare-engram.sh` was not part of that test. It used Engram tables that had been prepared before.
 - Only four GPUs with 80 GB, `MAX_NUM_SEQS=20`, `RAM_TIER_GIB=48` and `--privileged` were used. The launcher warns about other
   GPU counts and sizes.
 - The NVMe tier was used in a plain directory on a local drive (load test) and on its own encrypted disk (production). Network file

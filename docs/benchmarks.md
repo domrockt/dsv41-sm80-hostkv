@@ -14,7 +14,8 @@ All numbers on this page were measured in this project. Scripts to repeat them a
   3.0e9 bytes of KV cache per GPU, RAM and NVMe tiers on.
 - The speed, 16-user, 20-user and burst results and the load test come from the final build. The 12-user, cold-prefill comparison
   and quality results come from development builds of the pool made in the hours before it. They were not all repeated.
-- The engine was started with the production command line, not with the launcher of this repository.
+- The engine was started with the production command line. A short check with the launcher and the image of this repository is in
+  [its own section](#check-with-the-launcher-of-this-repository).
 
 ## Speed
 
@@ -234,10 +235,27 @@ the configurations are exactly equal.
 104 minutes, about 92 of them under load: 33 of 33 checks passed, no engine error, no preemption. The highest GPU memory use was
 80,899 MiB. RAM use rose from 91 to 96 GB within 40 to 50 minutes. Whether it levels off was not tested.
 
+## Check with the launcher of this repository
+
+2026-12-15, fresh clone, image built from the repository, default settings with an NVMe tier, fixed prompt text from
+`bench/make-corpus.sh`:
+
+| Check | Result |
+|---|---|
+| First start with an empty cache / restart including the stop | 3 min 52 s / 2 min 45 s |
+| Live context reported by the engine | 3,775,779-7,898,241 tokens, the same as above |
+| `prefill.py` 602, 603, 604 (117k-120k tokens) | 13,049 / 13,163 / 13,081 tok/s |
+| `prefill.py` 606 twice with the same salt | 9.24 s, then 0.22 s |
+| The same prompt after `launch.sh restart` | 0.91 s, 121,344 of 121,797 tokens from the cache |
+| `decode.py`, 1 stream, 512 tokens | 597 tok/s |
+| `decode.py`, 16 streams, 256 tokens | 1879 tok/s in total |
+| `toolcalls.py` | 5 of 5, after the restart 2 of 2 |
+
+No engine error. This was a check of about 8 minutes, not a load test.
+
 ## What is not here
 
 - MATH-500, GSM8K and the KL test set are third-party data and are not shipped. `bench/logprobs.py` does a similar KL check with
   your own text.
 - No comparison with other engines or GPUs.
-- No results for other GPU counts, other model revisions, or for the image built from this repository. That image contains the
-  same code as the measured one (see [limitations](limitations.md)).
+- No results for other GPU counts or other model revisions.

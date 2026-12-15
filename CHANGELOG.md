@@ -17,6 +17,7 @@ First public version, based on `ghcr.io/canoziia/vllm-sm80` (digest in the [Dock
   (`docs/reproducing.md`).
 - Decode speed by kind of text (`bench/text_kinds.py`).
 - Decode speed with more context than fits on the GPUs (`bench/long_decode.py`), raw data (`docs/data/`) and charts (`docs/img/`).
+- First check of the launcher and of the image built from this repository on GPUs, see `docs/benchmarks.md`.
 - Guide for AI assistants (`AGENTS.md`, `llms.txt`): purpose of each part, applicability check and ideas for other systems.
 - Launcher, setup and cleanup scripts, benchmark scripts, CPU tests and documentation.
 

@@ -109,7 +109,7 @@ scripts/prepare-engram.sh
 # 4. Optional, once: prepare a directory or a mounted disk for the NVMe tier and set KV_STORE_DIR to it.
 scripts/init-kv-store.sh /path/to/kv-store
 
-# 5. Look at the command first, then start. The first start compiles kernels and takes longer.
+# 5. Look at the command first, then start. The first start compiles kernels (4 minutes here, later 3).
 scripts/launch.sh dry-run
 scripts/launch.sh start
 ```
@@ -141,8 +141,8 @@ All settings are in [.env.example](.env.example), with the values that were test
 | `RAM_TIER_GIB` | `48` | RAM tier, `0` = off |
 | `KV_STORE_DIR` | none | NVMe tier, empty = off |
 
-The launcher was derived from the production command line, but **the launcher itself has not started a GPU engine yet**. Its
-output was compared with the production command instead; see [limitations](docs/limitations.md). How to size the values for
+The quick start was followed on real GPUs once, from a fresh clone to a restart, on the machine described in the results. Only
+step 3 was skipped, because the Engram tables existed already. See [limitations](docs/limitations.md). How to size the values for
 other machines is described in [docs/tuning.md](docs/tuning.md).
 
 ## How the tiers work
@@ -184,8 +184,8 @@ python3 bench/run_suite.py run results/a --container dsv41-vllm
 ```
 
 This writes a report with your results, hardware and settings. [docs/reproducing.md](docs/reproducing.md) explains how we measure,
-what makes two results comparable, how to test for wrong output, and which limits a new version has to meet. There is no reference
-run with this fixed prompt text yet; the published numbers used other text.
+what makes two results comparable, how to test for wrong output, and which limits a new version has to meet. Reference
+values with this fixed text exist for decode and prefill; the published session loads used other text.
 
 ## Using this repository with an AI assistant
 

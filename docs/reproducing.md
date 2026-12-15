@@ -4,9 +4,10 @@ This page describes how the numbers of this project were measured, and how to ge
 results themselves are in [benchmarks.md](benchmarks.md).
 
 > **What is still missing.** The published numbers were measured with Python files from our own server as prompt text, which we do
-> not ship. The fixed prompt text below is new, and so is the script that runs everything in one go. There is **no reference run
-> with them yet**. The decode test does not use that text and can be compared directly. For the other tests, expect the same size
-> of numbers, not the same digits.
+> not ship. The fixed prompt text below is new. With it there are reference values for
+> [decode and prefill](benchmarks.md#check-with-the-launcher-of-this-repository) and for
+> [long contexts](benchmarks.md#1-to-20-streams-context-larger-than-the-gpus), but **not yet for the complete suite**. For the session
+> loads, expect the same size of numbers, not the same digits.
 
 ## Quick version
 
