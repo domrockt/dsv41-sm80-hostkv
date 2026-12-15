@@ -478,8 +478,9 @@ def t_hang_breaker(base, res):
 
 
 def t_kill9(base, res, reps=200):
-    torn_final = leftover_tmp_iters = verified_ok = rejected_epoch = 0
-    for it in range(reps):
+    # How many kills land in the middle of a write depends on the speed of the disk. Go on until enough of them did.
+    torn_final = leftover_tmp_iters = verified_ok = rejected_epoch = it = 0
+    while it < reps or (leftover_tmp_iters <= reps // 4 and it < reps * 5):
         root = mk_root(base, "k")
         seed = it + 1
         size = 12 * 1024 * 1024
@@ -525,8 +526,9 @@ def t_kill9(base, res, reps=200):
                 rejected_epoch += 1
         res.inj(accepted_bad=n_srv > 0)
         shutil.rmtree(root, ignore_errors=True)
+        it += 1
     res.check(torn_final == 0, f"{torn_final} final files failed verification (atomicity broken)")
-    res.notes.append(f"reps={reps} iterations_with_leftover_tmp={leftover_tmp_iters} "
+    res.notes.append(f"reps={it} iterations_with_leftover_tmp={leftover_tmp_iters} "
                      f"final_files_ok_with_epoch_check_off={verified_ok} torn_final={torn_final} "
                      f"files_rejected_by_epoch={rejected_epoch}")
     res.check(leftover_tmp_iters > reps // 4, "too few iterations killed mid-write (test too weak)")
