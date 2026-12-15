@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nvmekv"
+dynamic = ["version"]
+description = "Hardened filesystem KV-offload backend and verifying spec for vLLM (FSOffloadingSpec)"
+requires-python = ">=3.10"
+dependencies = []  # torch and vllm come from the engine image
+
+[tool.setuptools]
+packages = ["nvmekv"]
+
+[tool.setuptools.dynamic]
+version = { attr = "nvmekv.__version__" }
