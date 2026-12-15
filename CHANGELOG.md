@@ -1,0 +1,21 @@
+# Changelog
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [0.1.0] - 2026-12-15
+
+First public version, based on `ghcr.io/canoziia/vllm-sm80` (digest in the [Dockerfile](Dockerfile)).
+
+### Added
+
+- Host KV pool with a resident region on the GPUs, 128-token prefix hits inside 512-token blocks, and two sets of decode graphs.
+- RAM tier and NVMe tier that include the records of the host pool, with a single writer per shared block.
+- nvmekv 0.1.6+fast1, the verified NVMe tier.
+- Engram tables from NVMe: host-function lookup inside CUDA graphs, and read-ahead for prefill.
+- Prefill communication with less waiting for PCIe.
+- Launcher, setup and cleanup scripts, benchmark scripts, CPU tests and documentation.
+
+### Fixed
+
+- Wrong KV rows in the base image's tensor-parallel prefill with host-KV offload (`patches/host-kv-pool/01_prefill_local_gather.py`).
+- CUDA graph capture with CPU-only Engram tables (`patches/engram/01_shm_capture.py`, `02_capture_worker_sync.py`).

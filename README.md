@@ -1,0 +1,167 @@
+# dsv41-sm80-hostkv
+
+Serve DeepSeek-V4.1-Flash on four 80 GB SM80 GPUs, with long contexts for many users at once.
+
+This repository adds a host-RAM KV pool and verified RAM and NVMe cache tiers to
+[canoziia/vllm-sm80](https://github.com/canoziia/vllm-sm80), a vLLM fork for GPUs of the Ampere (SM80) generation. It contains
+the patches with their tests, a reproducible Dockerfile, a launcher, and the scripts behind every published number.
+
+**What it changes compared with the base image**
+
+- The engine can hold 3.8M to 7.9M tokens of live context on 4x 80 GB, instead of 2.6M to 3.3M.
+- The most recent 1.8M tokens stay completely on the GPUs, so normal load runs at the same speed as without the pool.
+- Sessions that were moved out come back from RAM or NVMe in about half a second per 115k tokens instead of 9 seconds.
+- Engram tables are read from NVMe inside the CUDA graph, with read-ahead for prefill, so 189 GiB of tables need no RAM of
+  their own.
+
+> **Status.** The build has passed a 104-minute load test and has been in production use since 2026-12-15. That is a short time.
+> Read [known limitations](docs/limitations.md) before you depend on it.
+
+## Results
+
+Measured on 4x SM80 GPUs with 80 GB each, PCIe 4.0 x16, 300 W per GPU, one 14-core desktop CPU and 123 GiB RAM, with model
+revision DeepSeek-V4.1-Flash-1214 and the default settings of this repository unless noted. Methods, conditions and the less
+flattering numbers are in [docs/benchmarks.md](docs/benchmarks.md).
+
+| Measurement | Result |
+|---|---|
+| Decode, 1 stream | 598 tok/s |
+| Decode, 16 streams | 1904 tok/s in total |
+| Cold prefill, 115k-123k token prompt | 12.8k-13.1k tok/s |
+| 16 agent-like users sharing one code base | 9200-9400 turns/h, time to first token p50 0.6 s |
+| 20 users with 270k tokens each, nothing shared (5.4M tokens) | 7200-7600 turns/h, time to first token p50 1.1-1.2 s, no errors |
+| Reload of a 115k-token session from RAM / NVMe | 0.45-0.52 s / 0.56-0.60 s |
+| Live context: guaranteed / maximum | 3.78M / 7.90M tokens |
+
+The maximum is the engine's own calculation for the best case. The largest load that was actually tested is 5.4M tokens.
+
+## Requirements
+
+| | |
+|---|---|
+| GPUs | 4x SM80 (Ampere), 80 GB per GPU visible to the driver, GPU peer-to-peer working |
+| Host RAM | about 90 GiB available with the defaults (48 GiB of it for the RAM tier); tested with 123 GiB |
+| `/dev/shm` | at least 54 GiB free with the defaults |
+| Disk | model (476 GB) and Engram tables (190 GiB, NVMe recommended); optionally space for the NVMe tier |
+| Software | Linux, Docker with the NVIDIA Container Toolkit, Python 3, curl; root or password-less sudo for `/dev/shm` cleanup |
+| Model | the DeepSeek-V4.1-Flash checkpoint, downloaded separately under its own license |
+
+Other GPU counts or sizes are not tested. The launcher accepts them with a warning.
+
+## Quick start
+
+```bash
+git clone <repository-url> dsv41-sm80-hostkv
+cd dsv41-sm80-hostkv
+
+# 1. Build the image. This pulls the pinned base image, applies the patches and runs all CPU tests.
+docker build -t dsv41-sm80-hostkv:latest .
+
+# 2. Settings: set MODEL_PATH, ENGRAM_DIR and CACHE_DIR.
+cp .env.example .env
+$EDITOR .env
+
+# 3. Once: write the Engram tables as shard files (about 190 GiB).
+scripts/prepare-engram.sh
+
+# 4. Optional, once: prepare a directory or a mounted disk for the NVMe tier and set KV_STORE_DIR to it.
+scripts/init-kv-store.sh /path/to/kv-store
+
+# 5. Look at the command first, then start. The first start compiles kernels and takes longer.
+scripts/launch.sh dry-run
+scripts/launch.sh start
+```
+
+```bash
+curl http://127.0.0.1:8000/v1/chat/completions -H 'Content-Type: application/json' -d '{
+  "model": "deepseek-v4.1-flash",
+  "messages": [{"role": "user", "content": "Write a haiku about page tables."}]
+}'
+```
+
+Stop with `scripts/launch.sh stop`. Use it instead of `docker kill`: after a hard kill the NVMe tier discards everything that
+run had written.
+
+## Configuration
+
+All settings are in [.env.example](.env.example), with the values that were tested. The most important ones:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `MODEL_PATH`, `ENGRAM_DIR`, `CACHE_DIR` | - | checkpoint, prepared Engram tables, compiled kernels |
+| `GPU_DEVICES` | `0,1,2,3` | GPUs to use |
+| `API_HOST`, `API_PORT`, `API_KEY_FILE` | `127.0.0.1`, `8000`, none | API endpoint and authentication |
+| `MAX_NUM_SEQS` | `20` | requests that run at the same time |
+| `MAX_MODEL_LEN` | `1048576` | longest context of one request |
+| `HOST_KV` | `1` | host KV pool on or off |
+| `RESIDENT_TOKENS` | `1800000` | tokens that are kept on the GPUs as well |
+| `KV_CACHE_BYTES` | `2854400000` | GPU bytes per rank for the engine's own KV cache |
+| `RAM_TIER_GIB` | `48` | RAM tier, `0` = off |
+| `KV_STORE_DIR` | none | NVMe tier, empty = off |
+
+The launcher was derived from the production command line, but **the launcher itself has not started a GPU engine yet**. Its
+output was compared with the production command instead; see [limitations](docs/limitations.md). How to size the values for
+other machines is described in [docs/tuning.md](docs/tuning.md).
+
+## How the tiers work
+
+```mermaid
+flowchart LR
+    R[New request] --> L{Prefix known?}
+    L -- "no" --> P[Prefill on the GPUs]
+    L -- "yes" --> G
+
+    subgraph live["Live context: 3.8M to 7.9M tokens"]
+        G["GPU: resident region<br/>most recent 1.8M tokens"]
+        H["Host KV pool in RAM<br/>5.4 GiB, shared by all GPUs"]
+        G -- "copied once when a block is complete" --> H
+        H -- "copied back at admission" --> G
+    end
+
+    P --> G
+    G -- "finished blocks" --> T["RAM tier, 48 GiB<br/>57.5M tokens, LRU"]
+    T -- "written behind, checksummed" --> N["NVMe tier<br/>limited by disk space"]
+    N -- "verified on every read" --> T
+    T -- "0.5 s per 115k tokens" --> G
+```
+
+DeepSeek-V4.1-Flash stores most of its KV data in compressed records of only four source layers (720 bytes per token). The
+pool keeps these records once in host RAM for all GPUs. Only the index and the sliding windows have to stay on every GPU. The
+resident region then puts the records of the most recent 1.8M tokens back on the GPUs, so that decode and prefill normally
+never wait for PCIe. Behind that are a RAM tier and an NVMe tier for sessions that are not live any more. Every NVMe block
+carries a checksum, and a block that fails any check is recomputed, never used.
+
+[docs/architecture.md](docs/architecture.md) explains the details.
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| [`Dockerfile`](Dockerfile) | pinned base image, patches, nvmekv, CPU tests |
+| [`patches/`](patches/README.md) | vLLM patches in four groups, with checksums before and after |
+| [`nvmekv/`](nvmekv/README.md) | Python package for the verified NVMe tier, with its tests |
+| `scripts/` | launcher, Engram preparation, NVMe store setup and pruning, `/dev/shm` cleanup, image check |
+| [`bench/`](bench/README.md) | load generator and probes |
+| [`docs/`](docs/) | [architecture](docs/architecture.md), [tuning](docs/tuning.md), [benchmarks](docs/benchmarks.md), [troubleshooting](docs/troubleshooting.md), [limitations](docs/limitations.md) |
+| `tests/` | tests that run without a GPU and without the image; used by the CI |
+
+## Credits
+
+This project stands on the work of others:
+
+- [vLLM](https://github.com/vllm-project/vllm), the inference engine.
+- [canoziia/vllm-sm80](https://github.com/canoziia/vllm-sm80), the SM80 integration of DeepSeek-V4.1-Flash and the base image.
+  The host-KV offload that the pool extends comes from there as well.
+- [zebgop-ops/dsv41reap-pp](https://github.com/zebgop-ops/dsv41reap-pp), the design for reading Engram rows in a CUDA host
+  function.
+- 0xSero, the original Engram row store that zebgop's version builds on.
+- GNmac-lab, the overlapped row reads and the random-access hints for the weight files.
+- DeepSeek, the model.
+
+[NOTICE](NOTICE) lists which files contain adapted code.
+
+## License
+
+Apache License 2.0, see [LICENSE](LICENSE). Two adapted sources are under the MIT License, see
+[third_party/LICENSE.MIT](third_party/LICENSE.MIT). Model weights are not included. This project is not affiliated with
+DeepSeek, NVIDIA or the vLLM project.
