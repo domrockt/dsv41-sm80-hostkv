@@ -25,7 +25,7 @@ It contains and modifies work of the projects below.
 4. 0xSero/deepseek-v4.1-flash-4x-rtx-pro-6000, MIT License, Copyright (c) 2026 0xSero
    adapter/row_store.cpp, by way of item 3.
 
-5. GNmac-lab DeepSeek-V4.1 recipe 1.2.0, MIT License, Copyright (c) 2026 GNmac-lab
+5. GNmac-lab DeepSeek-V4.1 recipe 1.2.0 (https://github.com/GNmac-lab/deepseek-v41-flash-1017-cmp170hx), MIT License, Copyright (c) 2026 GNmac-lab
    patches/patch_row_store_overlap.py. Adapted in patches/engram/src/engram_rowstore.cpp: "copy page-cache hits with
    preadv2(RWF_NOWAIT) first, then issue POSIX_FADV_WILLNEED for all misses together, then read them", POSIX_FADV_RANDOM on
    the weight files, and read-ahead of the scale rows.

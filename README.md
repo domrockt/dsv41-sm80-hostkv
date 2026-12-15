@@ -51,11 +51,11 @@ Other GPU counts or sizes are not tested. The launcher accepts them with a warni
 ## Quick start
 
 ```bash
-git clone <repository-url> dsv41-sm80-hostkv
+git clone https://github.com/domrockt/dsv41-sm80-hostkv.git
 cd dsv41-sm80-hostkv
 
 # 1. Build the image. This pulls the pinned base image, applies the patches and runs all CPU tests.
-docker build -t dsv41-sm80-hostkv:latest .
+docker build --build-arg SOURCE_URL=https://github.com/domrockt/dsv41-sm80-hostkv -t dsv41-sm80-hostkv:latest .
 
 # 2. Settings: set MODEL_PATH, ENGRAM_DIR and CACHE_DIR.
 cp .env.example .env
@@ -154,8 +154,8 @@ This project stands on the work of others:
   The host-KV offload that the pool extends comes from there as well.
 - [zebgop-ops/dsv41reap-pp](https://github.com/zebgop-ops/dsv41reap-pp), the design for reading Engram rows in a CUDA host
   function.
-- 0xSero, the original Engram row store that zebgop's version builds on.
-- GNmac-lab, the overlapped row reads and the random-access hints for the weight files.
+- [0xSero/deepseek-v4.1-flash-4x-rtx-pro-6000](https://github.com/0xSero/deepseek-v4.1-flash-4x-rtx-pro-6000), the original Engram row store that zebgop's version builds on.
+- [GNmac-lab/deepseek-v41-flash-1017-cmp170hx](https://github.com/GNmac-lab/deepseek-v41-flash-1017-cmp170hx), the overlapped row reads and the random-access hints for the weight files.
 - DeepSeek, the model.
 
 [NOTICE](NOTICE) lists which files contain adapted code.
