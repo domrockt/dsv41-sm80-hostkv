@@ -1,0 +1,7 @@
+*
+!LICENSE
+!NOTICE
+!patches
+!nvmekv
+**/__pycache__
+**/*.pyc
