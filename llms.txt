@@ -15,6 +15,7 @@
 - [Architecture](docs/architecture.md): host KV pool, tiers, Engram tables, prefill communication
 - [Tuning](docs/tuning.md): memory budget and all settings
 - [Benchmarks](docs/benchmarks.md): numbers with their conditions
+- [Reproducing the measurements](docs/reproducing.md): method, cache states, fair comparisons, one-command benchmark
 - [Troubleshooting](docs/troubleshooting.md): error messages and their causes
 - [Patches](patches/README.md): what each patch group changes
 - [nvmekv](nvmekv/README.md): the NVMe cache as a separate package

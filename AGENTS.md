@@ -113,7 +113,8 @@ builds. Use them to see which effects are worth measuring, not as a forecast.
 
 Prefer small steps that can be undone. A sensible order:
 
-1. Measure the current state with the user's own workload, or with the scripts in [bench/](bench/README.md).
+1. Measure the current state with the user's own workload, or as described in
+   [docs/reproducing.md](docs/reproducing.md).
 2. Try settings that need no patch, such as the prefill interval, if the user's vLLM version has it.
 3. Add one part at a time and measure again. `HOST_KV=0`, `RAM_TIER_GIB=0` and an empty `KV_STORE_DIR` turn parts off.
 4. Keep the old configuration, and test the way back **before** it is needed.
@@ -149,6 +150,7 @@ machine, and what you only **expect**.
 | How does it work in detail? | [docs/architecture.md](docs/architecture.md) |
 | Which setting does what, and how much memory does it need? | [docs/tuning.md](docs/tuning.md), [.env.example](.env.example) |
 | Where do the numbers come from? | [docs/benchmarks.md](docs/benchmarks.md) |
+| How do I measure this on another machine? | [docs/reproducing.md](docs/reproducing.md) |
 | What can go wrong? | [docs/troubleshooting.md](docs/troubleshooting.md), [docs/limitations.md](docs/limitations.md) |
 | Which patch changes what? | [patches/README.md](patches/README.md) |
 | Can I use the NVMe cache alone? | [nvmekv/README.md](nvmekv/README.md) |

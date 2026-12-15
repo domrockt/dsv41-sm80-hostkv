@@ -8,8 +8,13 @@ export BENCH_KEY=...                            # only if the server has an API 
 export BENCH_TEXT_DIR=/path/with/python/files   # prompt text
 ```
 
+To run everything in a fixed order and get a report: `python3 bench/run_suite.py run OUTDIR`. The method and the conditions for a fair
+comparison are in [docs/reproducing.md](../docs/reproducing.md).
+
 | Script | Measures |
 |---|---|
+| `run_suite.py` | all of the below, with a report; `compare` shows the difference between two reports |
+| `make-corpus.sh` | nothing: it writes the fixed prompt text |
 | `decode.py` | decode speed with one or more streams |
 | `prefill.py` | time to first token of one long prompt: cold, cached, or reloaded from a tier |
 | `sessions.py` | many agent-like sessions in a closed loop, with shared or separate documents |
@@ -21,7 +26,8 @@ Every script explains its options with `--help`, including the settings behind t
 the number of runs).
 
 **Prompt text.** Prompts are cut from `*.py` files. Without `BENCH_TEXT_DIR` the scripts use the installed Python packages, which
-may be too little: the 20-user load needs about 26 million characters. The published numbers used 467 MB of Python files. Other text
+may be too little: the 20-user load needs about 26 million characters. The published numbers used 467 MB of Python files. Use
+`make-corpus.sh` to get the same text as everyone else. Other text
 gives other token counts and cache hit rates, so compare only runs with the same directory.
 
 **Before you measure.** Run on an idle server, and repeat each measurement. Leave out the first run after a start, because the

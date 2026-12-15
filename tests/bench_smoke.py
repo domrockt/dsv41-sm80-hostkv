@@ -89,6 +89,14 @@ def main() -> int:
         run("long_context_qa.py", r'"questions": 10', "build", "--ctx", "10,10", "--per", "5")
         run("long_context_qa.py", r"'single': '(\d+)/\1'", "run", "qa.jsonl", "--ctx", "10,10", "--per", "5")
         run("long_context_qa.py", r"10 common questions, right only in the first 0", "score", "qa.jsonl", "qa.jsonl")
+        run("run_suite.py", r"Failed steps: none", "run", "suite-a", "--profile", "smoke")
+        run("run_suite.py", r"Failed steps: none", "run", "suite-b", "--profile", "smoke", "--run-index", "1")
+        run("run_suite.py", r"Decode, 1 stream .*%", "compare", "suite-a/report.json", "suite-b/report.json")
+        report = json.loads(pathlib.Path(tmp, "suite-a", "report.json").read_text())
+        missing = [k for k, v in report["results"].items() if v is None]
+        if missing or len(report["results"]) != 18:
+            failed += 1
+            print("FAIL  suite report incomplete:", missing, len(report["results"]))
     server.shutdown()
     print("ALL BENCH SMOKE TESTS PASSED" if not failed else f"{failed} FAILED")
     return 1 if failed else 0

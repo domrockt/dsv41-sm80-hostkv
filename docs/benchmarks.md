@@ -1,6 +1,7 @@
 # Benchmarks
 
-All numbers on this page were measured in this project. Scripts to repeat them are in [bench/](../bench/README.md).
+All numbers on this page were measured in this project. Scripts to repeat them are in [bench/](../bench/README.md), and
+[reproducing.md](reproducing.md) explains the method step by step.
 
 ## Conditions
 

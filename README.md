@@ -133,6 +133,18 @@ carries a checksum, and a block that fails any check is recomputed, never used.
 
 [docs/architecture.md](docs/architecture.md) explains the details.
 
+## Test it yourself
+
+```bash
+bench/make-corpus.sh /path/to/corpus                    # the same prompt text for everyone
+export BENCH_TEXT_DIR=/path/to/corpus
+python3 bench/run_suite.py run results/a --container dsv41-vllm
+```
+
+This writes a report with your results, hardware and settings. [docs/reproducing.md](docs/reproducing.md) explains how we measure,
+what makes two results comparable, how to test for wrong output, and which limits a new version has to meet. There is no reference
+run with this fixed prompt text yet; the published numbers used other text.
+
 ## Using this repository with an AI assistant
 
 Most people will not have exactly this machine. [AGENTS.md](AGENTS.md) is written for language models and coding agents: it explains
@@ -152,8 +164,8 @@ assistant the repository and ask, for example:
 | [`patches/`](patches/README.md) | vLLM patches in four groups, with checksums before and after |
 | [`nvmekv/`](nvmekv/README.md) | Python package for the verified NVMe tier, with its tests |
 | `scripts/` | launcher, Engram preparation, NVMe store setup and pruning, `/dev/shm` cleanup, image check |
-| [`bench/`](bench/README.md) | load generator and probes |
-| [`docs/`](docs/) | [architecture](docs/architecture.md), [tuning](docs/tuning.md), [benchmarks](docs/benchmarks.md), [troubleshooting](docs/troubleshooting.md), [limitations](docs/limitations.md) |
+| [`bench/`](bench/README.md) | load generator, probes, fixed prompt text and a script that runs everything |
+| [`docs/`](docs/) | [architecture](docs/architecture.md), [tuning](docs/tuning.md), [benchmarks](docs/benchmarks.md), [reproducing the measurements](docs/reproducing.md), [troubleshooting](docs/troubleshooting.md), [limitations](docs/limitations.md) |
 | [`AGENTS.md`](AGENTS.md), [`llms.txt`](llms.txt) | guide and index for AI assistants |
 | `tests/` | tests that run without a GPU and without the image; used by the CI |
 

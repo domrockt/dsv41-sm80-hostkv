@@ -13,6 +13,8 @@ First public version, based on `ghcr.io/canoziia/vllm-sm80` (digest in the [Dock
 - nvmekv 0.1.6+fast1, the verified NVMe tier.
 - Engram tables from NVMe: host-function lookup inside CUDA graphs, and read-ahead for prefill.
 - Prefill communication with less waiting for PCIe.
+- Fixed prompt text (`bench/make-corpus.sh`), a benchmark with one command (`bench/run_suite.py`) and a guide to the method
+  (`docs/reproducing.md`).
 - Guide for AI assistants (`AGENTS.md`, `llms.txt`): purpose of each part, applicability check and ideas for other systems.
 - Launcher, setup and cleanup scripts, benchmark scripts, CPU tests and documentation.
 
