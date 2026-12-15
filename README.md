@@ -1,6 +1,12 @@
 # dsv41-sm80-hostkv
 
-Serve DeepSeek-V4.1-Flash on four 80 GB SM80 GPUs, with long contexts for many users at once.
+**Serve DeepSeek-V4.1-Flash on four 80 GB SM80 GPUs, with long contexts for many users at once.**
+
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-257de0)](LICENSE)
+[![CI](https://github.com/domrockt/dsv41-sm80-hostkv/actions/workflows/ci.yml/badge.svg)](https://github.com/domrockt/dsv41-sm80-hostkv/actions/workflows/ci.yml)
+
+[Results](#results) · [Quick start](#quick-start) · [How it works](#how-the-tiers-work) · [Test it yourself](#test-it-yourself) ·
+[For AI assistants](AGENTS.md) · [Limitations](docs/limitations.md)
 
 This repository adds a host-RAM KV pool and verified RAM and NVMe cache tiers to
 [canoziia/vllm-sm80](https://github.com/canoziia/vllm-sm80), a vLLM fork for GPUs of the Ampere (SM80) generation. It contains
@@ -19,22 +25,57 @@ the patches with their tests, a reproducible Dockerfile, a launcher, and the scr
 
 ## Results
 
-Measured on 4x SM80 GPUs with 80 GB each, PCIe 4.0 x16, 300 W per GPU, one 14-core desktop CPU and 123 GiB RAM, with model
-revision DeepSeek-V4.1-Flash-1214 and the default settings of this repository unless noted. Methods, conditions and the less
-flattering numbers are in [docs/benchmarks.md](docs/benchmarks.md).
+Four SM80 GPUs, one desktop CPU, 123 GiB of RAM. All numbers come from the same machine and the default settings.
+
+| 2402 tok/s | 1501 tok/s | 5.74M tokens | 0.5 s instead of 9 s |
+|:---:|:---:|:---:|:---:|
+| best total, 20 streams of structured output | 20 streams with 287k tokens **each**, 3.2 times what fits on the GPUs | live context in one test, no failed request | to bring back a 115k-token session from RAM |
+
+### Speed depends on the text
+
+Speculative decoding guesses code and JSON well (about 70 % of the draft tokens are accepted) and prose badly (32 %). One number
+would hide that, so here are all three:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/decode-by-kind-dark.svg">
+  <img alt="Line chart: total decode speed for code, structured output and prose with 1 to 20 streams" src="docs/img/decode-by-kind-light.svg">
+</picture>
+
+### It keeps going when the GPUs are full
+
+Every stream carries its own long document. From 7 streams on, the context is larger than the resident region and part of the KV
+data is read from host RAM while decoding. It gets slower, but nothing is thrown out, recomputed or refused:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/decode-spill-dark.svg">
+  <img alt="Line chart: total decode speed with short prompts and with about 287k tokens of context per stream" src="docs/img/decode-spill-light.svg">
+</picture>
+
+### Sessions come back instead of being recomputed
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/reload-dark.svg">
+  <img alt="Bar chart: time to first token of a 115k-token session from RAM, from NVMe and recomputed" src="docs/img/reload-light.svg">
+</picture>
+
+<details><summary><b>More numbers</b></summary>
 
 | Measurement | Result |
 |---|---|
 | Decode, 1 stream: code / structured output / prose | 512 / 537 / 252 tok/s (mean of four prompts each) |
 | Decode, 1 stream, best case of one Python prompt | 598 tok/s |
-| Decode, 16 streams, code | 1904 tok/s in total |
 | Cold prefill, 115k-123k token prompt | 12.8k-13.1k tok/s |
 | 16 agent-like users sharing one code base | 9200-9400 turns/h, time to first token p50 0.6 s |
-| 20 users with 270k tokens each, nothing shared (5.4M tokens) | 7200-7600 turns/h, time to first token p50 1.1-1.2 s, no errors |
-| Reload of a 115k-token session from RAM / NVMe | 0.45-0.52 s / 0.56-0.60 s |
+| 20 users with 270k tokens each, nothing shared | 7200-7600 turns/h, time to first token p50 1.1-1.2 s, no errors |
 | Live context: guaranteed / maximum | 3.78M / 7.90M tokens |
 
-The maximum is the engine's own calculation for the best case. The largest load that was actually tested is 5.4M tokens.
+The maximum is the engine's own calculation for the best case. The largest load that was actually tested is 5.74M tokens.
+
+</details>
+
+Measured with DeepSeek-V4.1-Flash-1214, 80 GB and 300 W per GPU, PCIe 4.0 x16, reasoning off, temperature 0.
+**[All results, conditions and the less flattering numbers](docs/benchmarks.md)** ·
+[raw data](docs/data/) · [how to repeat them](docs/reproducing.md)
 
 ## Requirements
 

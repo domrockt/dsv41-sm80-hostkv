@@ -17,6 +17,7 @@ comparison are in [docs/reproducing.md](../docs/reproducing.md).
 | `make-corpus.sh` | nothing: it writes the fixed prompt text |
 | `decode.py` | decode speed with one or more streams |
 | `text_kinds.py` | decode speed for code, structured output and prose, with one or more streams |
+| `long_decode.py` | the same with a long document per stream, up to more context than fits on the GPUs |
 | `prefill.py` | time to first token of one long prompt: cold, cached, or reloaded from a tier |
 | `sessions.py` | many agent-like sessions in a closed loop, with shared or separate documents |
 | `long_context_qa.py` | right answers about facts hidden in contexts of 200k-800k tokens |

@@ -38,7 +38,16 @@ All numbers on this page were measured in this project. Scripts to repeat them a
 
 The 597.5 tok/s above come from a single Python prompt that suits speculative decoding. Use that number only to compare versions.
 
-**1 to 20 streams**, total / per stream in tok/s, short prompts, 512 tokens, two rounds (four with one stream):
+### 1 to 20 streams, short prompts
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="img/decode-by-kind-dark.svg">
+  <img alt="Line chart: total decode speed for code, structured output and prose with 1 to 20 streams" src="img/decode-by-kind-light.svg">
+</picture>
+
+Total / per stream in tok/s, 512 tokens, two rounds (four with one stream).
+
+<details><summary>All values</summary>
 
 | Streams | Code | Structured | Prose | Mean of the three |
 |---|---|---|---|---|
@@ -63,13 +72,83 @@ The 597.5 tok/s above come from a single Python prompt that suits speculative de
 | 19 | 2167 / 114 | 2291 / 121 | 1401 / 74 | 1953 / 103 |
 | 20 | 2268 / 113 | 2402 / 120 | 1458 / 73 | 2043 / 102 |
 
+</details>
+
 The total is the sum of the speeds of all streams after their first token. It is lower with 9 streams than with 8, and lower
 with 17 than with 16, for all three kinds. The code line with 16 streams is higher than the 1904 tok/s above because the prompts and the
-output length differ. Long contexts were not part of this test.
+output length differ. Raw data: [decode-short.json](data/decode-short.json).
 
 ```bash
 python3 bench/text_kinds.py --streams 1,8,16,20 --rounds 2
 ```
+
+### 1 to 20 streams, context larger than the GPUs
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="img/decode-spill-dark.svg">
+  <img alt="Line chart: total decode speed with short prompts and with about 287k tokens of context per stream" src="img/decode-spill-light.svg">
+</picture>
+
+The unfriendly case: the same tasks, but every stream first carries its own document of 257k to 330k tokens (287k on average). With 20
+streams that is 5.74M tokens, 3.2 times the resident region of 1.8M. The documents were in the live context and only the last few tokens were new
+(at most 166), so this measures decoding, not prefill.
+
+- With **20 streams** the total is **1501 tok/s** instead of 2043 with short prompts, 27 % less. Every stream still gets 58 tok/s
+  (prose) to 88 tok/s (structured output).
+- With one stream the long context alone costs 16 %. Nothing is read from the host there.
+- The first token takes 0.5 s with one stream and 2.2 s with 20 (median), 3.8 s at worst.
+- No failed request, no preemption.
+
+<details><summary>All values: total / per stream in tok/s</summary>
+
+| Streams | Context | Code | Structured | Prose | Mean of the three | Against short prompts | First token p50 |
+|---|---|---|---|---|---|---|---|
+| 1 | 0.28M | 382 / 382 | 510 / 510 | 218 / 218 | 370 / 370 | -16 % | 0.5 s |
+| 2 | 0.56M | 627 / 314 | 707 / 353 | 374 / 187 | 569 / 285 | -16 % | 0.6 s |
+| 3 | 0.82M | 792 / 264 | 806 / 268 | 441 / 147 | 680 / 226 | -12 % | 0.7 s |
+| 4 | 1.08M | 947 / 237 | 1002 / 250 | 552 / 138 | 834 / 208 | -10 % | 0.8 s |
+| 5 | 1.34M | 906 / 181 | 1022 / 204 | 591 / 118 | 839 / 168 | -13 % | 0.9 s |
+| 6 | 1.61M | 866 / 144 | 1060 / 177 | 665 / 111 | 864 / 144 | -22 % | 1.0 s |
+| 7 | 1.89M | 954 / 136 | 1036 / 148 | 639 / 91 | 876 / 125 | -28 % | 1.0 s |
+| 8 | 2.16M | 1046 / 131 | 1140 / 142 | 702 / 88 | 963 / 120 | -28 % | 1.2 s |
+| 9 | 2.42M | 1092 / 121 | 1218 / 135 | 742 / 82 | 1018 / 113 | -18 % | 1.3 s |
+| 10 | 2.71M | 1186 / 118 | 1338 / 134 | 820 / 82 | 1114 / 111 | -17 % | 1.4 s |
+| 11 | 2.97M | 1269 / 115 | 1367 / 124 | 864 / 79 | 1167 / 106 | -19 % | 1.5 s |
+| 12 | 3.24M | 1358 / 113 | 1450 / 121 | 923 / 77 | 1244 / 104 | -18 % | 1.6 s |
+| 13 | 3.53M | 1242 / 96 | 1413 / 109 | 873 / 67 | 1176 / 90 | -27 % | 1.8 s |
+| 14 | 3.83M | 1320 / 94 | 1471 / 105 | 918 / 66 | 1236 / 88 | -28 % | 1.7 s |
+| 15 | 4.13M | 1378 / 92 | 1509 / 101 | 968 / 65 | 1285 / 86 | -28 % | 1.9 s |
+| 16 | 4.45M | 1426 / 89 | 1565 / 98 | 1002 / 63 | 1331 / 83 | -30 % | 1.9 s |
+| 17 | 4.78M | 1464 / 86 | 1622 / 95 | 1034 / 61 | 1373 / 81 | -25 % | 2.0 s |
+| 18 | 5.11M | 1506 / 84 | 1696 / 94 | 1071 / 60 | 1424 / 79 | -26 % | 2.2 s |
+| 19 | 5.43M | 1546 / 81 | 1717 / 90 | 1124 / 59 | 1462 / 77 | -25 % | 2.2 s |
+| 20 | 5.74M | 1588 / 79 | 1763 / 88 | 1152 / 58 | 1501 / 75 | -27 % | 2.2 s |
+
+</details>
+
+**How much of this is the host pool?** The levels were repeated with the first 320,000 characters of each document (73k-77k tokens on
+average), so that all streams fit on the GPUs:
+
+| Streams | Fits on the GPUs | Does not fit | Difference |
+|---|---|---|---|
+| 8 | 1219 tok/s | 963 tok/s | -21 % |
+| 12 | 1344 tok/s | 1244 tok/s | -7 % |
+| 16 | 1650 tok/s | 1331 tok/s | -19 % |
+| 20 | 1738 tok/s | 1501 tok/s | -14 % |
+
+The contexts of the two columns differ in length, so the difference is an upper estimate and not only the cost of host reads.
+
+**Was the host really used?** Yes. In the engine log, 1410 of 1434 steps in the first minute read from the host pool, 3.6 MiB per step
+on the first GPU. With 4 streams or fewer no step
+did. In the minute with 6 and 5 streams some steps still read from the host, although the contexts would fit.
+
+One run on one day, two rounds per value. Raw data: [decode-long.json](data/decode-long.json).
+
+```bash
+python3 bench/long_decode.py out.jsonl --doc-chars 1180000 --offset 10 --control-chars 320000
+```
+
+### Prefill
 
 Cold prefill is about **1 % slower than without the pool**: six prompts in the same session were 1.45 % slower with pool, RAM and
 NVMe tier (range 1.0 to 1.9 %), and 1.0 % slower with the pool alone. If the Engram pages are not in the page cache, single runs
@@ -98,12 +177,17 @@ Before the 20-user load, the first fill of 5.4M tokens took 446 to 490 s.
 | | Tokens | Source |
 |---|---|---|
 | Guaranteed for every workload | 3,775,779 | engine start-up log |
-| Largest load tested | 5.4M | 20-user load above |
+| Largest load tested | 5.74M | 20 streams with long documents, see above |
 | Maximum | 7,898,241 | engine start-up log, best case; never loaded to this point |
 | Without the pool, guaranteed / maximum | 2,610,271 / 3,256,425 | engine start-up log |
 | RAM tier with 48 GiB | 57.5M | 112,347 chunks of 512 tokens |
 
 ## Reload instead of recompute
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="img/reload-dark.svg">
+  <img alt="Bar chart: time to first token of a 115k-token session from RAM, from NVMe and recomputed" src="img/reload-light.svg">
+</picture>
 
 Time to first token for a 115k-token session that is no longer on the GPU:
 
