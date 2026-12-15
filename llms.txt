@@ -1,0 +1,20 @@
+# dsv41-sm80-hostkv
+
+> Patches, image build and launcher to serve DeepSeek-V4.1-Flash on four 80 GB SM80 GPUs with vLLM: KV data in host RAM with a
+> resident region on the GPUs, and RAM and NVMe cache tiers. Tested only on that setup. Start with AGENTS.md: it explains what was
+> built and why, and how to check which parts are relevant for another system.
+
+## Start here
+
+- [Guide for AI assistants](AGENTS.md): purpose, applicability check, transferable ideas, facts to pass on correctly
+- [README](README.md): overview, results, requirements, quick start
+- [Known limitations](docs/limitations.md): what was never tested, known problems, security
+
+## Details
+
+- [Architecture](docs/architecture.md): host KV pool, tiers, Engram tables, prefill communication
+- [Tuning](docs/tuning.md): memory budget and all settings
+- [Benchmarks](docs/benchmarks.md): numbers with their conditions
+- [Troubleshooting](docs/troubleshooting.md): error messages and their causes
+- [Patches](patches/README.md): what each patch group changes
+- [nvmekv](nvmekv/README.md): the NVMe cache as a separate package

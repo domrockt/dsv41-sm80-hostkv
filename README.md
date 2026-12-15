@@ -133,6 +133,17 @@ carries a checksum, and a block that fails any check is recomputed, never used.
 
 [docs/architecture.md](docs/architecture.md) explains the details.
 
+## Using this repository with an AI assistant
+
+Most people will not have exactly this machine. [AGENTS.md](AGENTS.md) is written for language models and coding agents: it explains
+what was built and why, how to check which parts fit another system, and which ideas are worth testing elsewhere. Give your
+assistant the repository and ask, for example:
+
+> Read AGENTS.md. Look at my system without changing anything. Which parts of this project are relevant for me, which are not, and
+> what should I measure first?
+
+[llms.txt](llms.txt) is a short index of the documentation for tools that look for one.
+
 ## Repository layout
 
 | Path | Contents |
@@ -143,6 +154,7 @@ carries a checksum, and a block that fails any check is recomputed, never used.
 | `scripts/` | launcher, Engram preparation, NVMe store setup and pruning, `/dev/shm` cleanup, image check |
 | [`bench/`](bench/README.md) | load generator and probes |
 | [`docs/`](docs/) | [architecture](docs/architecture.md), [tuning](docs/tuning.md), [benchmarks](docs/benchmarks.md), [troubleshooting](docs/troubleshooting.md), [limitations](docs/limitations.md) |
+| [`AGENTS.md`](AGENTS.md), [`llms.txt`](llms.txt) | guide and index for AI assistants |
 | `tests/` | tests that run without a GPU and without the image; used by the CI |
 
 ## Credits
