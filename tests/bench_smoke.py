@@ -79,6 +79,7 @@ def main() -> int:
                 print(p.stdout[-1500:], p.stderr[-1500:])
 
         run("decode.py", r"DECODE streams=2", "--streams", "2", "--max-tokens", "8", "--rounds", "1")
+        run("text_kinds.py", r"KIND all three[\s\S]*KIND prose +\| streams 3", "--streams", "1,3", "--max-tokens", "8", "--rounds", "1")
         run("prefill.py", r"prompt_tokens=\d+ cached=\d+ ttft=", "1", "--chars", "20000", "--salt", "x")
         run("toolcalls.py", r'"calls": \[4\], "calls_streamed": \[4\], "invalid": 0, "followup_ok": 1', "1")
         small = ("--users", "3", "--duration", "1", "--a-tokens", "8", "--doc-chars", "40000", "--min-chars", "10000")

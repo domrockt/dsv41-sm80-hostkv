@@ -20,11 +20,56 @@ All numbers on this page were measured in this project. Scripts to repeat them a
 
 | Measurement | Result |
 |---|---|
-| Decode, 1 stream, 512 tokens, median of 3 | 597.5 tok/s |
-| Decode, 16 streams, 256 tokens, 4 rounds | 1904 tok/s in total |
+| Decode, 1 stream, one Python prompt, 512 tokens, median of 3 | 597.5 tok/s |
+| Decode, 16 streams, four coding prompts, 256 tokens, 4 rounds | 1904 tok/s in total |
 | The same on the engine of the load test | 579 and 1816 tok/s (without the pool, 1 stream: 578-580 on the same test setup) |
 | Cold prefill, three prompts of 115k-123k tokens | 12,765 / 13,143 / 13,009 tok/s (8.9-9.5 s) |
 | The same prompt again, from the GPU cache | 0.22 s |
+
+**The decode speed depends on the text.** Speculative decoding guesses code well and prose badly. `bench/text_kinds.py`, one stream,
+512 tokens, four prompts per kind, three rounds:
+
+| Kind | Mean | Mean per prompt | Accepted draft tokens |
+|---|---|---|---|
+| Code | 512 tok/s | 493-538 | 70 % |
+| Structured output (JSON, YAML, CSV) | 537 tok/s | 417-642 | 71 % |
+| Prose | 252 tok/s | 239-260 | 32 % |
+| Mean of the three | 434 tok/s | | |
+
+The 597.5 tok/s above come from a single Python prompt that suits speculative decoding. Use that number only to compare versions.
+
+**1 to 20 streams**, total / per stream in tok/s, short prompts, 512 tokens, two rounds (four with one stream):
+
+| Streams | Code | Structured | Prose | Mean of the three |
+|---|---|---|---|---|
+| 1 | 526 / 526 | 546 / 546 | 250 / 250 | 441 / 441 |
+| 2 | 769 / 384 | 866 / 433 | 409 / 205 | 681 / 341 |
+| 3 | 902 / 301 | 946 / 315 | 479 / 160 | 776 / 259 |
+| 4 | 1045 / 261 | 1132 / 283 | 604 / 151 | 927 / 232 |
+| 5 | 1075 / 215 | 1176 / 235 | 646 / 129 | 966 / 193 |
+| 6 | 1243 / 207 | 1340 / 223 | 758 / 126 | 1114 / 186 |
+| 7 | 1384 / 198 | 1456 / 208 | 832 / 119 | 1224 / 175 |
+| 8 | 1502 / 188 | 1600 / 200 | 911 / 114 | 1338 / 167 |
+| 9 | 1390 / 154 | 1483 / 165 | 844 / 94 | 1239 / 138 |
+| 10 | 1518 / 152 | 1597 / 160 | 928 / 93 | 1348 / 135 |
+| 11 | 1604 / 146 | 1709 / 155 | 998 / 91 | 1437 / 131 |
+| 12 | 1686 / 140 | 1796 / 150 | 1052 / 88 | 1511 / 126 |
+| 13 | 1793 / 138 | 1890 / 145 | 1120 / 86 | 1601 / 123 |
+| 14 | 1910 / 136 | 2035 / 145 | 1196 / 85 | 1714 / 122 |
+| 15 | 2008 / 134 | 2088 / 139 | 1255 / 84 | 1784 / 119 |
+| 16 | 2129 / 133 | 2240 / 140 | 1318 / 82 | 1896 / 118 |
+| 17 | 2047 / 120 | 2163 / 127 | 1291 / 76 | 1834 / 108 |
+| 18 | 2144 / 119 | 2269 / 126 | 1353 / 75 | 1922 / 107 |
+| 19 | 2167 / 114 | 2291 / 121 | 1401 / 74 | 1953 / 103 |
+| 20 | 2268 / 113 | 2402 / 120 | 1458 / 73 | 2043 / 102 |
+
+The total is the sum of the speeds of all streams after their first token. It is lower with 9 streams than with 8, and lower
+with 17 than with 16, for all three kinds. The code line with 16 streams is higher than the 1904 tok/s above because the prompts and the
+output length differ. Long contexts were not part of this test.
+
+```bash
+python3 bench/text_kinds.py --streams 1,8,16,20 --rounds 2
+```
 
 Cold prefill is about **1 % slower than without the pool**: six prompts in the same session were 1.45 % slower with pool, RAM and
 NVMe tier (range 1.0 to 1.9 %), and 1.0 % slower with the pool alone. If the Engram pages are not in the page cache, single runs

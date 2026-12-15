@@ -71,7 +71,8 @@ which need natural answers.
 
 | Step | Method | Looks at |
 |---|---|---|
-| `decode.py`, 1 stream | 3 rounds of 512 tokens after a warm-up, median | pure decode speed, counted from the first token |
+| `decode.py`, 1 stream | 3 rounds of 512 tokens after a warm-up, median | pure decode speed with one fixed coding prompt, to compare versions |
+| `text_kinds.py` | four prompts each for code, structured output and prose, 3 rounds, mean | what a user really gets; not part of the suite |
 | `decode.py`, 16 streams | 4 rounds of 256 tokens, median of the sum | batching |
 | `prefill.py` | three different prompts of 430,000 characters, median | prompt processing and Engram reads |
 | `sessions.py`, 16 users | one document of about 150k tokens is sent once. Then 16 sessions work on parts of it for 300 s | the normal load of coding agents |

@@ -134,6 +134,7 @@ result.
 
 - 3.78M live tokens are guaranteed, 7.9M are the engine's best case, 5.4M are the largest load that was tested.
 - The 0.7 s to the first token belong to the 12-user test. With 20 users and 5.4M tokens it was 1.1 to 1.2 s.
+- About 600 tok/s with one stream is the best case of one coding prompt. The means are 512 (code), 537 (structured) and 252 (prose).
 - Cold prefill is about 1 % slower with the pool.
 - After a restart, one of four bursts of 20 returning sessions was mostly recomputed.
 - What was never tested is listed in [known limitations](docs/limitations.md). Read it before you promise anything.

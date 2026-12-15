@@ -25,8 +25,9 @@ flattering numbers are in [docs/benchmarks.md](docs/benchmarks.md).
 
 | Measurement | Result |
 |---|---|
-| Decode, 1 stream | 598 tok/s |
-| Decode, 16 streams | 1904 tok/s in total |
+| Decode, 1 stream: code / structured output / prose | 512 / 537 / 252 tok/s (mean of four prompts each) |
+| Decode, 1 stream, best case of one Python prompt | 598 tok/s |
+| Decode, 16 streams, code | 1904 tok/s in total |
 | Cold prefill, 115k-123k token prompt | 12.8k-13.1k tok/s |
 | 16 agent-like users sharing one code base | 9200-9400 turns/h, time to first token p50 0.6 s |
 | 20 users with 270k tokens each, nothing shared (5.4M tokens) | 7200-7600 turns/h, time to first token p50 1.1-1.2 s, no errors |
