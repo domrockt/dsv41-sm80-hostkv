@@ -5,7 +5,7 @@
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-257de0)](LICENSE)
 [![CI](https://github.com/domrockt/dsv41-sm80-hostkv/actions/workflows/ci.yml/badge.svg)](https://github.com/domrockt/dsv41-sm80-hostkv/actions/workflows/ci.yml)
 
-[Results](#results) · [Quick start](#quick-start) · [How it works](#how-the-tiers-work) · [Test it yourself](#test-it-yourself) ·
+[Results](#results) · [Test machine](#the-test-machine) · [Quick start](#quick-start) · [How it works](#how-the-tiers-work) · [Test it yourself](#test-it-yourself) ·
 [For AI assistants](AGENTS.md) · [Limitations](docs/limitations.md)
 
 This repository adds a host-RAM KV pool and verified RAM and NVMe cache tiers to
@@ -25,8 +25,8 @@ the patches with their tests, a reproducible Dockerfile, a launcher, and the scr
 
 ## Results
 
-Four NVIDIA CMP 170HX (SM80, 80 GB), one desktop CPU, 123 GiB of RAM. All numbers come from the same machine and the default settings, at 300 W per
-GPU. [docs/hardware.md](docs/hardware.md) describes the machine, its clocks, undervolting and the speed at 200 W.
+Four NVIDIA CMP 170HX (SM80, 80 GB), one desktop CPU, 123 GiB of RAM. All numbers come from the [same machine](#the-test-machine)
+and the default settings, at 300 W per GPU.
 
 | 2402 tok/s | 1501 tok/s | 5.74M tokens | 0.5 s instead of 9 s |
 |:---:|:---:|:---:|:---:|
@@ -77,6 +77,36 @@ The maximum is the engine's own calculation for the best case. The largest load 
 Measured with DeepSeek-V4.1-Flash-1214, 80 GB and 300 W per GPU, PCIe 4.0 x16, reasoning off, temperature 0.
 **[All results, conditions and the less flattering numbers](docs/benchmarks.md)** ·
 [raw data](docs/data/) · [how to repeat them](docs/reproducing.md)
+
+## The test machine
+
+| | |
+|---|---|
+| GPUs | 4x NVIDIA CMP 170HX (GA100, Ampere, SM80), 80 GB HBM each visible to the driver |
+| GPU connection | PCIe 4.0 x16 per GPU behind a Broadcom PEX880xx switch, one shared PCIe 4.0 x16 uplink, no NVLink |
+| CPU, mainboard | Intel Core i5-14600K, MSI MPG Z690 FORCE WIFI |
+| RAM, storage | 128 GB DDR5 at 4000 MT/s, 7.68 TB Kioxia NVMe drive |
+| Software | Ubuntu 26.04.1, kernel 7.0, NVIDIA driver 615.71.09 |
+
+**Undervolting: not at the moment.** The GPUs now run at stock voltage and 200 W each. From 2026-12-09 to 2026-12-15 production ran
+at 300 W with +100 MHz on the core clock curve. Do not copy that as a safe value, every card is different.
+
+**Clocks under load** at 200 W and stock voltage. The power limit sets the core clock; the memory clock is always 1728 MHz.
+
+| Load | Core clock, medians of the four GPUs |
+|---|---|
+| Cold prefill | 1140-1230 MHz |
+| Decode, 1 stream | 1230-1305 MHz |
+| Decode, 16 streams | 990-1125 MHz |
+
+**Speed by power setting.** Short single runs, not a controlled A/B test:
+
+| Decode, coding prompts | 300 W, +100 MHz | 300 W, stock | 200 W, stock (now) |
+|---|---|---|---|
+| 1 stream | 598 tok/s | 579 tok/s | 531 tok/s |
+| 16 streams, total | 1904 tok/s | 1816 tok/s | 1501 tok/s |
+
+Temperatures, power draw and how this was measured: [docs/hardware.md](docs/hardware.md).
 
 ## Requirements
 
