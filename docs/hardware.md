@@ -4,7 +4,7 @@ Everything in this repository was built and measured on one desktop-class machin
 
 | Part | |
 |---|---|
-| GPUs | 4x SM80 (Ampere), 80 GB HBM each |
+| GPUs | 4x NVIDIA CMP 170HX (GA100, Ampere, SM80), 80 GB HBM each visible to the driver |
 | GPU connection | PCIe 4.0 x16 per GPU, behind a Broadcom PEX880xx switch that shares one PCIe 4.0 x16 uplink to the CPU |
 | CPU | Intel Core i5-14600K, 14 cores, 20 threads |
 | Mainboard | MSI MPG Z690 FORCE WIFI |
@@ -27,8 +27,8 @@ The GPUs have no NVLink connection here. All traffic between them goes through t
 "+100 MHz" moves the voltage-frequency curve: the GPU reaches the same clock at a lower voltage. Under a power limit it can then
 clock higher. The memory clock was not changed.
 
-We went back to stock voltage and a lower limit while we check the stability of this machine under sudden load changes. The cause
-is open. **Do not copy +100 MHz as a safe value.** Every card is different.
+We went back to stock voltage and a lower limit while we check the stability of this machine under sudden load changes.
+**Do not copy +100 MHz as a safe value.** Every card is different.
 
 ## Clocks under load
 

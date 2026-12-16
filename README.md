@@ -25,7 +25,7 @@ the patches with their tests, a reproducible Dockerfile, a launcher, and the scr
 
 ## Results
 
-Four SM80 GPUs, one desktop CPU, 123 GiB of RAM. All numbers come from the same machine and the default settings, at 300 W per
+Four NVIDIA CMP 170HX (SM80, 80 GB), one desktop CPU, 123 GiB of RAM. All numbers come from the same machine and the default settings, at 300 W per
 GPU. [docs/hardware.md](docs/hardware.md) describes the machine, its clocks, undervolting and the speed at 200 W.
 
 | 2402 tok/s | 1501 tok/s | 5.74M tokens | 0.5 s instead of 9 s |
