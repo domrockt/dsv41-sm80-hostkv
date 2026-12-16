@@ -6,7 +6,9 @@ All numbers on this page were measured in this project. Scripts to repeat them a
 ## Conditions
 
 - 4x SM80 GPUs with 80 GB, 300 W limit, behind one PCIe 4.0 x16 uplink (24 GB/s for one GPU, 6.2 GB/s each for four).
-- Intel Core i5-14600K (20 threads), 123 GiB RAM, local NVMe drives.
+- Intel Core i5-14600K (20 threads), 123 GiB RAM, local NVMe storage. More in [hardware.md](hardware.md).
+- GPU voltage: the load test and the test windows before it ran at stock voltage. The production engine ran with an undervolt of
+  +100 MHz on the core clock curve on that day. The 597.5 and 1904 tok/s below were measured there.
 - DeepSeek-V4.1-Flash-1214 with DSpark speculative decoding (5 tokens), reasoning off, temperature 0, fixed output lengths.
 - Prompts are Python source code. Speculative decoding and the Engram cache behave differently with other text.
 - The load generator ran on the same machine.

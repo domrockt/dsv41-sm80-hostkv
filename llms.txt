@@ -13,6 +13,7 @@
 ## Details
 
 - [Architecture](docs/architecture.md): host KV pool, tiers, Engram tables, prefill communication
+- [Hardware](docs/hardware.md): the machine, clocks under load, undervolting, speed at 200 W and 300 W
 - [Tuning](docs/tuning.md): memory budget and all settings
 - [Benchmarks](docs/benchmarks.md): numbers with their conditions
 - [Reproducing the measurements](docs/reproducing.md): method, cache states, fair comparisons, one-command benchmark

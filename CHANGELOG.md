@@ -2,6 +2,13 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- `docs/hardware.md`: the test machine, clocks under load, undervolting, and the decode speed at 200 W.
+- Note in `docs/benchmarks.md` on which results were measured with an undervolt.
+
 ## [0.1.0] - 2026-12-15
 
 First public version, based on `ghcr.io/canoziia/vllm-sm80` (digest in the [Dockerfile](Dockerfile)).

@@ -25,7 +25,8 @@ the patches with their tests, a reproducible Dockerfile, a launcher, and the scr
 
 ## Results
 
-Four SM80 GPUs, one desktop CPU, 123 GiB of RAM. All numbers come from the same machine and the default settings.
+Four SM80 GPUs, one desktop CPU, 123 GiB of RAM. All numbers come from the same machine and the default settings, at 300 W per
+GPU. [docs/hardware.md](docs/hardware.md) describes the machine, its clocks, undervolting and the speed at 200 W.
 
 | 2402 tok/s | 1501 tok/s | 5.74M tokens | 0.5 s instead of 9 s |
 |:---:|:---:|:---:|:---:|
@@ -207,7 +208,7 @@ assistant the repository and ask, for example:
 | [`nvmekv/`](nvmekv/README.md) | Python package for the verified NVMe tier, with its tests |
 | `scripts/` | launcher, Engram preparation, NVMe store setup and pruning, `/dev/shm` cleanup, image check |
 | [`bench/`](bench/README.md) | load generator, probes, fixed prompt text and a script that runs everything |
-| [`docs/`](docs/) | [architecture](docs/architecture.md), [tuning](docs/tuning.md), [benchmarks](docs/benchmarks.md), [reproducing the measurements](docs/reproducing.md), [troubleshooting](docs/troubleshooting.md), [limitations](docs/limitations.md) |
+| [`docs/`](docs/) | [architecture](docs/architecture.md), [hardware, clocks and power](docs/hardware.md), [tuning](docs/tuning.md), [benchmarks](docs/benchmarks.md), [reproducing the measurements](docs/reproducing.md), [troubleshooting](docs/troubleshooting.md), [limitations](docs/limitations.md) |
 | [`AGENTS.md`](AGENTS.md), [`llms.txt`](llms.txt) | guide and index for AI assistants |
 | `tests/` | tests that run without a GPU and without the image; used by the CI |
 
